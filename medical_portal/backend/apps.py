@@ -1,6 +1,6 @@
 from django.apps import AppConfig
 
 
-class SymptomcheckerBotConfig(AppConfig):
+class BackendConfig(AppConfig):
     default_auto_field = 'django.db.models.BigAutoField'
-    name = 'symptomChecker_bot'
+    name = 'backend'
