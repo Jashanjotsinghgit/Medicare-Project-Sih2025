@@ -22,4 +22,5 @@ from . import views
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('',include('api.urls')),
+    path('api/',include('api.urls_mobile_patient')),
 ]
