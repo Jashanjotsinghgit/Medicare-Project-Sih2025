@@ -5,7 +5,7 @@ db_url = os.getenv("DATABASE_URL")
 
 client = MongoClient(db_url)
 db = client['test_mongo']
-
+    
 def get_db():
     return db
     
