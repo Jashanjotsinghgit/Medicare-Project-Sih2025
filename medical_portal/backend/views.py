@@ -1,40 +1,278 @@
-from django.shortcuts import render, HttpResponse
-from .models import users_collection, doctors_collection
+from django.shortcuts import render, HttpResponse, redirect
+from .models import users_collection, doctors_collection, admin_collection, patients_collection
 from medical_portal.db_connection import get_next_dr_id, get_next_appt_id, get_next_patient_id, get_next_pharmacist_id
 import datetime
+from django.http import JsonResponse, HttpResponseRedirect
+import json
+from django.contrib.auth import logout
+from django.views.decorators.csrf import csrf_exempt
+from django.utils.timezone import now
+from .utils import otp_forward
 # Create your views here.
 
 def hello(request):
-    users_collection.insert_one({"name": "jashan","age":18})
-    users = users_collection.find()
-    return HttpResponse(users)
+    # users_collection.insert_one({"name": "Manya","age":18})
+    # users = users_collection.find()
+    return render(request,'home/index.html')
+
+def doctor_login(request):
+    # new_doctor = {
+    #         "name": "Jashan",
+    #         "doctorId" : "DOC012",
+    #         "password": "123",
+    #         "mobile": "9182736450",
+    #         "qualification": "M.D., F.A.C.S.",
+    #         "specialty": "Cardiology",
+    #         "department": "Internal Medicine",
+    #         "bio": "Dr. Rodriguez is a board-certified cardiologist with over 15 years of experience specializing in interventional cardiology and cardiac rhythm disorders. He is dedicated to patient education and believes in a holistic approach to heart health.",
+    #         "photo": "https://example.com/photos/aris_rodriguez.jpg",
+    #         "dob": datetime.datetime(1978, 5, 20),
+    #         "gender": "male",
+    #         "email": "a@exp.com",
+    #         "medicalLicenseId": "MD12345",
+    #         "createdAt": datetime.datetime.utcnow(),
+    #         "updatedAt": datetime.datetime.utcnow()
+    #     }
+    # doctors_collection.insert_one(new_doctor)
+    if request.method == "POST":
+        try:
+            # Decode the JSON data from the request body
+            data = json.loads(request.body.decode('utf-8'))
+            doctor_email = data.get('email')
+            doctor_pass = data.get('password')
+            
+            # Search the database for a matching doctor
+            doctor_doc = doctors_collection.find_one({
+                "email": doctor_email,
+                "password": doctor_pass
+            })
+
+            if doctor_doc:
+                # Doctor found, return a success JSON response
+                # You can also store session data here if needed
+                request.session['user_id'] = str(doctor_doc['doctorId'])
+               
+                print(request.session.get('user_id'))
+                return JsonResponse({"success": True, "message": "Login successful!"})
+            else:
+                # No matching doctor, return a failure JSON response
+                return JsonResponse({"success": False, "message": "Invalid email or password."}, status=401)
+        
+        except json.JSONDecodeError:
+            return JsonResponse({"success": False, "message": "Invalid JSON format."}, status=400)
+    
+    return render(request,'doctor-portal/doctor_login.html')
 
 def doctor_portal(request):
-    print("Doctor portal accesed")
-    new_doctor = {
-    "name": "Dr. Aris Rodriguez",
-    "password": "hashed_password_1",
-    "mobile": "9182736450",
-    "qualification": "M.D., F.A.C.S.",
-    "specialty": "Cardiology",
-    "department": "Internal Medicine",
-    "bio": "Dr. Rodriguez is a board-certified cardiologist with over 15 years of experience specializing in interventional cardiology and cardiac rhythm disorders. He is dedicated to patient education and believes in a holistic approach to heart health.",
-    "photo": "https://example.com/photos/aris_rodriguez.jpg",
-    "dob": datetime.datetime(1978, 5, 20),
-    "gender": "male",
-    "email": "aris.rodriguez@example.com",
-    "medicalLicenseId": "MD12345",
-    "createdAt": datetime.datetime.utcnow(),
-    "updatedAt": datetime.datetime.utcnow()
-  }
-    doctors_collection.insert_one(new_doctor)
-    doctors_collection.update_one({"name" : new_doctor["name"]}, {"$set": { "doctorId" : get_next_dr_id()}})
-    return render(request,'doctor-portal/index.html',{'doctor': new_doctor})
+    user_id_str = request.session.get('user_id')
+    if not user_id_str:
+        print("reached here but not redirecting")
+        # If the user ID isn't in the session, they are not logged in
+        return redirect('doctor-login')
+
+    doctor_doc = doctors_collection.find_one({"doctorId": user_id_str})
+    doctor = {
+        "name": doctor_doc['name'],
+        "specialty": doctor_doc['specialty'],
+        "qualification": doctor_doc['qualification'],
+        "bio": doctor_doc['bio'],
+        "dept" : doctor_doc['department'],
+        "email": doctor_doc['email'],
+        "mobile": doctor_doc['mobile']
+    }
+    appointments = [
+        {"patientName": "Rohit Sharma", "symptoms": "Chest pain", "date": "2025-09-04 10:00", "status": "pending"},
+        {"patientName": "Anita Devi", "symptoms": "High BP", "date": "2025-09-05 11:00", "status": "completed"},
+    ]
+
+    return render(request, "doctor-portal/doctor_dashboard.html", {
+        "doctor": doctor,
+        "appointments": appointments,
+        "total_appointments": len(appointments),
+        "pending_appointments": sum(1 for a in appointments if a["status"] == "pending"),
+    })
+
+# def doctor_logout(request):
+#     # This clears session data
+#     logout(request)  
+#     return redirect("doctor-login") 
+
+def admin_login(request):
+    if request.method == "POST":
+        try:
+            # Decode the JSON data from the request body
+            data = json.loads(request.body.decode('utf-8'))
+            admin_id = data.get('adminId')
+            admin_pass = data.get('password')
+
+            # Search the database for a matching doctor
+            admin_doc = admin_collection.find_one({
+                "id": admin_id,
+                "password": admin_pass
+            })
+            
+            if admin_doc:
+                # Doctor found, return a success JSON response
+                # You can also store session data here if needed
+                request.session['admin_id'] = str(admin_doc['id'])
+                print(request.session.get('admin_id'))
+                return JsonResponse({"success": True, "message": "Login successful!"})
+            else:
+                # No matching doctor, return a failure JSON response
+                return JsonResponse({"success": False, "message": "Invalid email or password."}, status=401)
+        
+        except json.JSONDecodeError:
+            return JsonResponse({"success": False, "message": "Invalid JSON format."}, status=400)
+   
+    return render(request,'admin-portal/admin_login.html')
 
 def admin_portal(request):
-    print("Admin portal accesed")
-    return render(request,'admin-portal/index.html')
+    admin_id_str = request.session.get('admin_id')
+    if not admin_id_str:
+        # If the user ID isn't in the session, they are not logged in
+        return redirect('admin-login')
+    return render(request,'admin-portal/admin_dashboard.html')
+
+
+@csrf_exempt
+def register_doctor(request):
+    if request.method == "POST":
+            data = request.POST  # form fields
+            file = request.FILES.get("photo")  # if doctor uploads photo
+            doctor_email = data.get('email')
+            doctor_phone = data.get('phone')
+            # Search the database for a matching doctor
+            doctor_doc = doctors_collection.find_one({
+                "email": doctor_email,
+                "mobile": doctor_phone
+            })
+         
+            if not doctor_doc: 
+                try: 
+                    doctor = {
+                        "name": data.get("name"),
+                        "doctorId": get_next_dr_id(),   # simple auto ID
+                        "gender" : data.get("gender"),
+                        "password": data.get("password"),
+                        "dob" : data.get("dateOfBirth"),
+                        "mobile": data.get("phone"),
+                        "email" : data.get("email"),
+                        "qualification": data.get("qualification"),
+                        "specialty": data.get("specialty"),
+                        "department": data.get("department"),
+                        "bio": data.get("bio"),
+                        # "photo": file.name if file else None,
+                        "medicalLicenseId": data.get("medicalLicenseId") if data.get("medicalLicenseId") else None,
+                    }
+                    # Generate OTP
+                    otp_response = otp_forward(doctor_phone)
+                    if otp_response[0] == True:
+                        otp = otp_response[2]
+                        # Save patient data + otp in session
+                        request.session['pending_data'] = doctor
+                        request.session['otp'] = otp
+                        # Call SMS API here (Twilio, MSG91, etc.)
+                        print(f"OTP for {doctor_phone}: {otp}")  # replace with actual SMS send
+                        return JsonResponse({"success": True, "message": "OTP sent to phone. Please verify."})
+                    else:
+                        return JsonResponse({"success": False, "message":  otp_response[1]})
+                except Exception as e:
+                    print("not added doctor some error")
+                    print(e)
+                    return JsonResponse({"success": False, "message": str(e)}, status=500)
+            else: 
+                return JsonResponse({"success": False, "message": "Doctor already Existed with same email or phone"})
+    return JsonResponse({"error": "Invalid request"}, status=400)
+
+
+@csrf_exempt
+def register_patient(request):
+    if request.method == "POST":
+        data = request.POST
+        file = request.FILES.get("photo")  # if patient uploads photo
+        dob = data.get('dateOfBirth')
+        phone = data.get('phone')
+        # Search the database for a matching doctor
+        patient_doc = patients_collection.find_one({
+            "dob": dob,
+            "mobile": phone
+        })    
+        if not patient_doc: 
+            try:
+                patient = {
+                    "name": data.get("name"),
+                    "patientId": get_next_patient_id(),
+                    "password": data.get("password"),
+                    "dob": data.get("dateOfBirth"),
+                    "gender": data.get("gender"),
+                    "phone": data.get("phone"),
+                    "email": data.get("email") if data.get("email") else None,
+                    "address": data.get("address"),
+                    "photo": file.name if file else None,
+                }
+                # Generate OTP
+                otp_response = otp_forward(phone)
+                if otp_response[0] == True:
+                        otp = otp_response[2]
+                        # Save patient data + otp in session
+                        request.session['pending_data'] = patient
+                        request.session['otp'] = otp
+                        # Call SMS API here (Twilio, MSG91, etc.)
+                        print(f"OTP for {phone}: {otp}")  # replace with actual SMS send
+                        return JsonResponse({"success": True, "message": "OTP sent to phone. Please verify."})
+                else:
+                    return JsonResponse({"success": False, "message":  otp_response[1]})
+            except Exception as e:
+                print(e)
+                return JsonResponse({"success": False, "error": str(e)}, status=500)
+        else:
+            print(patient_doc)
+            return JsonResponse({"success": False, "message": "Patient Already Exits !!"})
+    return JsonResponse({"error": "Invalid request"}, status=400)
+
+
+def otp_validation(request):
+    stored_otp = request.session.get("otp")
+    pending_data = request.session.get("pending_data")
+    print("Ethe vi a gya")
+    if not stored_otp or not pending_data:
+        return redirect('admin-portal')
+    
+    if request.method == "POST":
+            entered_otp = request.POST.get("otp")
+
+            if entered_otp == stored_otp:
+                # Save to DB
+                try: 
+                    print(pending_data)
+                    dob_string = pending_data['dob']
+                    dob_date_object = datetime.datetime.strptime(dob_string, '%Y-%m-%d')
+                    pending_data['dob'] = dob_date_object
+                    pending_data["createdAt"] = datetime.datetime.utcnow() 
+                    if pending_data["patientId"]:
+                        patients_collection.insert_one(pending_data)
+                    elif pending_data["doctorId"]:
+                        doctors_collection.insert_one(pending_data)
+
+                except Exception as e:
+                    print(e)
+                    return JsonResponse({"success": False, "error": str(e)}, status=500)
+                # Clear session
+                del request.session['pending_data']
+                del request.session['otp']
+
+                return JsonResponse({"success": True, "message": "Registered Successfully", "patientId": pending_data["patientId"]})
+            else:
+                return JsonResponse({"success": False, "message": "Invalid OTP, try again."})
+
+    return render(request, "home/otp_validation.html")
+
 
 def pharmacy_portal(request):
     print("Pharmacy portal accesed")
     return render(request,'pharmacy-portal/index.html')
+
+def Logout(request):
+    # This clears session data
+    logout(request)  
+    return redirect("home") 

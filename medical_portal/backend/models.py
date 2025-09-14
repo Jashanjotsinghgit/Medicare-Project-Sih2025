@@ -5,3 +5,5 @@ from medical_portal.db_connection import get_db
 db = get_db()
 users_collection = db.users
 doctors_collection = db.doctors
+patients_collection = db.patients  
+admin_collection = db.admin

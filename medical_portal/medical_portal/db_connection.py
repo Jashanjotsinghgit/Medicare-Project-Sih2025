@@ -2,9 +2,9 @@ from pymongo import MongoClient, ReturnDocument
 import os
 
 db_url = os.getenv("DATABASE_URL")
-
 client = MongoClient(db_url)
-db = client['test_mongo']
+db = client.MedicareDB
+print("Connected Successfully")
     
 def get_db():
     return db

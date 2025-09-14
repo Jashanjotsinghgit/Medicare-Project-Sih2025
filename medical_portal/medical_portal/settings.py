@@ -91,7 +91,12 @@ WSGI_APPLICATION = 'medical_portal.wsgi.application'
 #         'NAME': BASE_DIR / 'db.sqlite3',
 #     }
 # }
+# settings.py
 
+# ... other settings ...
+
+# Use a file-based session engine to avoid the database
+SESSION_ENGINE = 'django.contrib.sessions.backends.file'
 
 
 # Password validation

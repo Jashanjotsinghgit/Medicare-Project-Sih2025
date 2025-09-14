@@ -3,8 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin Login Portal</title>
-    <link rel="stylesheet" href="./style.css">
+    <title>Doctor Login Portal</title>
     <style>
         * {
   margin: 0;
@@ -166,7 +165,12 @@ body {
 .signin-button:active {
   transform: translateY(1px);
 }
-
+.success{
+  color: #00aa57;
+}
+.error{
+  color: red;
+}
 /* Responsive design */
 @media (max-width: 640px) {
   .container {
@@ -189,13 +193,14 @@ body {
 <body>
     <div class="container">
         <div class="login-card">
+
             <div class="card-header">
-                <h1 class="title">ADMIN LOG IN</h1>
-                <p class="subtitle">Access your administrative dashboard securely</p>
+                <h1 class="title">DOCTOR LOG IN</h1>
+                <p class="subtitle">Access your dashboard securely</p>
             </div>
 
             <div class="card-content">
-                <form id="loginForm" class="login-form">
+                <form id="loginForm" class="login-form" action="/doctor-login/">
                     <!-- Email Field -->
                     <div class="form-group">
                         <label for="email" class="form-label">E-mail</label>
@@ -204,6 +209,7 @@ body {
                             type="email"
                             placeholder="example@gmail.com"
                             class="form-input"
+                            name = "email"
                             required
                         />
                     </div>
@@ -217,6 +223,7 @@ body {
                                 type="password"
                                 placeholder="••••••"
                                 class="form-input password-input"
+                                name = "password"
                                 required
                             />
                             <button type="button" id="togglePassword" class="password-toggle">
@@ -228,13 +235,21 @@ body {
                         </div>
                     </div>
 
-                    <div class="forgot-password-container">
+                    <!-- <div class="forgot-password-container">
                         <a href="#" class="forgot-password">Forgot Password?</a>
-                    </div>
+                    </div> -->
+
+                      <!-- Message divs will be added here -->
+                   
+            <div class="message-container">
+                <div id="success-message" class="message success">{{message}}</div>
+                <div id="error-message" class="message error">{{message}}</div>
+            </div>
+  
 
                     <!-- Sign In Button -->
                     <button type="submit" class="signin-button">
-                        Sign in
+                        Log In
                     </button>
                 </form>
             </div>
@@ -259,13 +274,57 @@ body {
             }
         });
 
-        // Handle form submission
-        document.getElementById('loginForm').addEventListener('submit', function(e) {
-            e.preventDefault();
+        function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.startsWith(name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+
+        document.getElementById('loginForm').addEventListener('submit', async function(event) {
+            event.preventDefault(); // Prevent the default form submission (full page reload)
+            console.log("Here")
             const email = document.getElementById('email').value;
             const password = document.getElementById('password').value;
-            console.log('Login attempt:', { email, password });
-            // Add your login logic here
+            const errorDiv = document.getElementById('error-message');
+            const successDiv = document.getElementById('success-message');
+
+            errorDiv.textContent = ''; // Clear any previous error messages
+            successDiv.textContent = ''; // Clear any previous success messages
+            console.log(email,password)
+            try {
+                const response = await fetch('{% url "doctor-login" %}', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': getCookie('csrftoken')
+                    },
+                    body: JSON.stringify({ email, password })
+                });
+
+                const result = await response.json();
+
+                if (response.ok && result.success) {
+                    // Success case: show message and then redirect
+                    successDiv.textContent = result.message;
+                    window.location.href = "{% url 'doctor-portal' %}";
+                } else {
+                    // Failure case: display error message
+                    errorDiv.textContent = result.message;
+                }
+
+            } catch (error) {
+                console.error('Login error:', error);
+                errorDiv.textContent = 'An unexpected error occurred. Please try again.';
+            }
         });
     </script>
 </body>

@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Doctor Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: #f2f0ef;
+            min-height: 100vh;
+            padding: 0;
+        }
+
+        header {
+            background: #00aa57;
+            color: white;
+            padding: 1rem 2rem;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            position: relative;
+        }
+
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header h1 {
+            font-size: 2rem;
+            font-weight: 700;
+        }
+
+        .profile-dropdown {
+            position: relative;
+        }
+
+        .profile-btn {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 2rem;
+            cursor: pointer;
+            transition: background 0.2s;
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+
+        .profile-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .profile-img {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+
+        .dropdown-content {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            background: white;
+            min-width: 300px;
+            border-radius: 0.75rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+            z-index: 1000;
+            margin-top: 0.5rem;
+            display: none;
+            color: #374151;
+        }
+
+        .dropdown-content.show {
+            display: block;
+        }
+
+        .dropdown-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .dropdown-header h3 {
+            color: #00aa57;
+            margin-bottom: 0.5rem;
+        }
+
+        .dropdown-content p {
+            margin-bottom: 0.5rem;
+            line-height: 1.5;
+        }
+
+        .dropdown-content b {
+            color: #00aa57;
+            font-weight: 600;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        .stats-container, .appointments-container {
+            background: white;
+            border-radius: 0.75rem;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        }
+
+        h2, h3 {
+            color: #00aa57;
+            margin-bottom: 1rem;
+            font-weight: 600;
+        }
+
+        h2 {
+            font-size: 1.5rem;
+        }
+
+        h3 {
+            font-size: 1.25rem;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1rem;
+        }
+
+        .stat-box {
+            padding: 2rem;
+            border-radius: 0.75rem;
+            text-align: center;
+            color: white;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            transition: transform 0.2s;
+        }
+
+        .stat-box:hover {
+            transform: translateY(-2px);
+        }
+
+        .stat-box h3 {
+            color: white;
+            margin-bottom: 0.5rem;
+            font-size: 1rem;
+            font-weight: 500;
+        }
+
+        .stat-box p {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin: 0;
+        }
+
+        .total { 
+            background: linear-gradient(135deg, #00aa57, #52ab98);
+        }
+
+        .pending { 
+            background: linear-gradient(135deg, #ff4d00, #f2a154);
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .action-btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-pending {
+            background: #ff4d00;
+            color: white;
+        }
+
+        .btn-pending:hover {
+            background: #e63900;
+            transform: translateY(-1px);
+        }
+
+        .btn-start {
+            background: #00aa57;
+            color: white;
+        }
+
+        .btn-start:hover {
+            background: #008a47;
+            transform: translateY(-1px);
+        }
+
+        .logout-btn {
+            background: #ff4d00;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 1.5rem;
+            font-size: 0.875rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+            margin-top: 1rem;
+        }
+
+        .logout-btn:hover {
+            background: #e63900;
+            transform: translateY(-1px);
+        }
+
+        .logout-btn-anchor{
+            text-decoration: none;
+        }
+
+        .appointments {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1rem;
+        }
+
+        .appt-card {
+            border: 1px solid #e5e7eb;
+            padding: 1.5rem;
+            border-radius: 0.75rem;
+            background: #fafafa;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .appt-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .appt-card h4 {
+            margin-bottom: 1rem;
+            color: #00aa57;
+            font-size: 1.125rem;
+            font-weight: 600;
+        }
+
+        .appt-card p {
+            margin-bottom: 0.5rem;
+            color: #374151;
+            line-height: 1.5;
+        }
+
+        .appt-card b {
+            color: #00aa57;
+            font-weight: 600;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 0.5rem 1rem;
+            border-radius: 2rem;
+            font-size: 0.875rem;
+            font-weight: 500;
+            margin-top: 1rem;
+        }
+
+        .pending-status { 
+            background: #ff4d00; 
+            color: white; 
+        }
+
+        .start-appt{
+            background: #00aa57; 
+            color: white; 
+            border: none;
+            font-weight: 600;
+        }
+        .completed-status { 
+            background: #00aa57; 
+            color: white; 
+        }
+
+        .no-appointments {
+            grid-column: 1 / -1;
+            text-align: center;
+            color: #6b7280;
+            font-style: italic;
+            padding: 2rem;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 0 0.5rem;
+            }
+
+            header {
+                padding: 1rem;
+            }
+
+            header h1 {
+                font-size: 1.5rem;
+            }
+
+            .stats-container, .appointments-container {
+                padding: 1.5rem;
+            }
+
+            .stats {
+                grid-template-columns: 1fr;
+            }
+
+            .appointments {
+                grid-template-columns: 1fr;
+            }
+
+            .action-buttons {
+                flex-direction: column;
+            }
+
+            .dropdown-content {
+                min-width: 280px;
+                right: -1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="navbar">
+            <h1>Doctor Dashboard</h1>
+            <div class="profile-dropdown">
+                
+                <button class="profile-btn" onclick="toggleProfile()">
+                    <div class="profile-img">👨‍⚕️</div>
+                    <span>Dr. {{ doctor.name }}</span>
+                    <span id="dropdown-arrow">▼</span>
+                </button>
+                <div class="dropdown-content" id="profileDropdown">
+                    <div class="dropdown-header">
+                        <h2>👨‍⚕️ Profile</h2>
+            <p><b>Name:</b> Dr. {{ doctor.name }}</p>
+            <p><b>Specialty:</b> {{ doctor.specialty }}</p>
+            <p><b>Department:</b> {{ doctor.dept }}</p>
+            <p><b>Qualification:</b> {{ doctor.qualification }}</p>
+            <p><b>Bio:</b> {{ doctor.bio }}</p>
+            <p><b>Email:</b> {{ doctor.email }}</p>
+            <p><b>Mobile:</b> {{ doctor.mobile }}</p>
+            <a href="{% url 'logout' %}" class="logout-btn-anchor"> <button class="logout-btn">
+                     Logout
+                </button></a>
+            
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- Dashboard Stats -->
+        <div class="stats-container">
+            <h2>📊 Dashboard Statistics</h2>
+            <div class="stats">
+                <div class="stat-box total">
+                    <h3>Total Appointments</h3>
+                    <p>{{ total_appointments }}</p>
+                </div>
+                <div class="stat-box pending">
+                    <h3>Pending</h3>
+                    <p>{{ pending_appointments }}</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pending Appointments -->
+        <div class="appointments-container">
+            <h2>📅 Pending Appointments</h2>
+            <!-- Added action buttons for pending and start -->
+            <div class="appointments">
+            {% for appt in appointments %}
+                {% if appt.status == "pending" %}
+                <div class="appt-card">
+                    <h4>👤 {{ appt.patientName }}</h4>
+                    <p><b>Symptoms:</b> {{ appt.symptoms }}</p>
+                    <p><b>Date:</b> {{ appt.date }}</p>
+                    <span class="status pending-status">Pending</span>
+                    <br>
+                    <button class="status start-appt">Start New Appointment</button>
+                {% endif %}
+            {% empty %}
+            <p style="grid-column: 1/-1;">No pending appointments.</p>
+            {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Added JavaScript for profile dropdown functionality -->
+    <script>
+        function toggleProfile() {
+            const dropdown = document.getElementById('profileDropdown');
+            const arrow = document.getElementById('dropdown-arrow');
+            
+            if (dropdown.classList.contains('show')) {
+                dropdown.classList.remove('show');
+                arrow.textContent = '▼';
+            } else {
+                dropdown.classList.add('show');
+                arrow.textContent = '▲';
+            }
+        }
+
+        // Close dropdown when clicking outside
+        document.addEventListener('click', function(event) {
+            const dropdown = document.getElementById('profileDropdown');
+            const profileBtn = document.querySelector('.profile-btn');
+            
+            if (!profileBtn.contains(event.target)) {
+                dropdown.classList.remove('show');
+                document.getElementById('dropdown-arrow').textContent = '▼';
+            }
+        });
+    </script>
+</body>
+</html>

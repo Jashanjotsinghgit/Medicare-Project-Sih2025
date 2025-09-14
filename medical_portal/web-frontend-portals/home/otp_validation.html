@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OTP Validation - Healthcare Portal</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f2f0ef;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .otp-container {
+            background: white;
+            padding: 40px;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            width: 100%;
+            max-width: 400px;
+            position: relative;
+        }
+
+        .otp-header {
+            margin-bottom: 30px;
+        }
+
+        .otp-header h2 {
+            color: #00AA57;
+            font-size: 28px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .otp-header p {
+            color: #666;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        .form-group label {
+            display: block;
+            color: #333;
+            font-weight: 500;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .otp-input {
+            width: 100%;
+            padding: 16px;
+            border: 2px solid #e1e1e1;
+            border-radius: 8px;
+            font-size: 18px;
+            text-align: center;
+            letter-spacing: 4px;
+            transition: all 0.3s ease;
+            background: #fafafa;
+        }
+
+        .otp-input:focus {
+            outline: none;
+            border-color: #00AA57;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(0, 170, 87, 0.1);
+        }
+
+        .message-container {
+            min-height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 20px 0;
+        }
+
+        .message {
+            padding: 12px 16px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            text-align: center;
+            display: none;
+            width: 100%;
+        }
+
+        .message.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+            display: block;
+        }
+
+        .message.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+            display: block;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 16px;
+            background: #ff4d00;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .submit-btn:hover:not(:disabled) {
+            background: #e63900;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(255, 77, 0, 0.3);
+        }
+
+        .submit-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .loading-spinner {
+            display: none;
+            width: 20px;
+            height: 20px;
+            border: 2px solid transparent;
+            border-top: 2px solid white;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-right: 8px;
+        }
+
+        .submit-btn.loading .loading-spinner {
+            display: inline-block;
+        }
+
+        .submit-btn.loading .btn-text {
+            opacity: 0.7;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .resend-section {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+        }
+
+        .resend-text {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+
+        .resend-btn {
+            background: none;
+            border: none;
+            color: #00AA57;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: underline;
+            transition: color 0.3s ease;
+        }
+
+        .resend-btn:hover {
+            color: #008a47;
+        }
+
+        .resend-btn:disabled {
+            color: #ccc;
+            cursor: not-allowed;
+            text-decoration: none;
+        }
+
+        @media (max-width: 480px) {
+            .otp-container {
+                padding: 30px 20px;
+                margin: 10px;
+            }
+
+            .otp-header h2 {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="otp-container">
+        <div class="otp-header">
+            <h2>OTP Verification</h2>
+            <p>Please enter the 6-digit verification code sent to your registered email address</p>
+        </div>
+
+        <form id="otpForm">
+            <div class="form-group">
+                <label for="otp">Verification Code</label>
+                <input 
+                    type="text" 
+                    id="otp" 
+                    name="otp" 
+                    class="otp-input"
+                    placeholder="000000" 
+                    maxlength="6"
+                    pattern="[0-9]{6}"
+                    required
+                    autocomplete="one-time-code"
+                >
+            </div>
+
+            <div class="message-container">
+                <div class="message" id="message"></div>
+            </div>
+
+            <button type="submit" class="submit-btn" id="submitBtn">
+                <div class="loading-spinner"></div>
+                <span class="btn-text">Verify OTP</span>
+            </button>
+        </form>
+
+        <div class="resend-section">
+            <p class="resend-text">Didn't receive the code?</p>
+            <button type="button" class="resend-btn" id="resendBtn">Resend OTP</button>
+        </div>
+    </div>
+
+    <script>
+        const otpForm = document.getElementById('otpForm');
+        const otpInput = document.getElementById('otp');
+        const submitBtn = document.getElementById('submitBtn');
+        const messageDiv = document.getElementById('message');
+        const resendBtn = document.getElementById('resendBtn');
+
+        // Auto-format OTP input (numbers only)
+        otpInput.addEventListener('input', function(e) {
+            this.value = this.value.replace(/[^0-9]/g, '');
+        });
+
+        // Auto-submit when 6 digits are entered
+        otpInput.addEventListener('input', function(e) {
+            if (this.value.length === 6) {
+                setTimeout(() => {
+                    otpForm.dispatchEvent(new Event('submit'));
+                }, 500);
+            }
+        });
+
+        // Form submission
+        otpForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const otp = otpInput.value.trim();
+            
+            if (otp.length !== 6) {
+                showMessage('Please enter a valid 6-digit OTP', 'error');
+                return;
+            }
+
+            setLoading(true);
+            hideMessage();
+
+            const formData = new FormData(this);
+
+            fetch('/otp-validation/', {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': getCookie('csrftoken')
+                },
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                setLoading(false);
+                
+                if (data.success) {
+                    showMessage(data.message || 'OTP verified successfully!', 'success');
+                    otpInput.disabled = true;
+                    
+                    setTimeout(() => {
+                        window.location.href = data.redirect_url || '/admin-portal/';
+                    }, 1500);
+                } else {
+                    showMessage(data.message || 'Invalid OTP. Please try again.', 'error');
+                    otpInput.focus();
+                    otpInput.select();
+                }
+            })
+            .catch(error => {
+                setLoading(false);
+                console.error('Error:', error);
+                showMessage('Network error. Please check your connection and try again.', 'error');
+            });
+        });
+
+        // Resend OTP functionality
+        resendBtn.addEventListener('click', function() {
+            if (this.disabled) return;
+            
+            this.disabled = true;
+            this.textContent = 'Sending...';
+            
+            fetch('/resend-otp/', {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': getCookie('csrftoken'),
+                    'Content-Type': 'application/json'
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showMessage('OTP sent successfully!', 'success');
+                    startResendTimer();
+                } else {
+                    showMessage(data.message || 'Failed to resend OTP', 'error');
+                    this.disabled = false;
+                    this.textContent = 'Resend OTP';
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                showMessage('Failed to resend OTP', 'error');
+                this.disabled = false;
+                this.textContent = 'Resend OTP';
+            });
+        });
+
+        // Helper functions
+        function setLoading(loading) {
+            if (loading) {
+                submitBtn.classList.add('loading');
+                submitBtn.disabled = true;
+            } else {
+                submitBtn.classList.remove('loading');
+                submitBtn.disabled = false;
+            }
+        }
+
+        function showMessage(text, type) {
+            messageDiv.textContent = text;
+            messageDiv.className = `message ${type}`;
+        }
+
+        function hideMessage() {
+            messageDiv.className = 'message';
+        }
+
+        function startResendTimer() {
+            let countdown = 30;
+            resendBtn.textContent = `Resend in ${countdown}s`;
+            
+            const timer = setInterval(() => {
+                countdown--;
+                if (countdown > 0) {
+                    resendBtn.textContent = `Resend in ${countdown}s`;
+                } else {
+                    clearInterval(timer);
+                    resendBtn.disabled = false;
+                    resendBtn.textContent = 'Resend OTP';
+                }
+            }, 1000);
+        }
+
+        // Helper to get CSRF token from cookies
+        function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+
+        // Focus on input when page loads
+        window.addEventListener('load', () => {
+            otpInput.focus();
+        });
+    </script>
+</body>
+</html>
