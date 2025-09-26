@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pharmacy Dashboard</title>
+  <style>
+    body {
+      margin:0;
+      font-family: Arial, sans-serif;
+      background:#f4f6f9;
+    }
+    .dashboard {
+      display: flex;
+      height: 100vh;
+    }
+    .left-panel, .right-panel {
+      flex: 1;
+      padding: 20px;
+      overflow-y:auto;
+    }
+    .left-panel {
+      background:#ffffff;
+      border-right: 2px solid #ddd;
+    }
+    .right-panel {
+      background:#f9fafb;
+    }
+    h2 {
+      color:#00aa57;
+      margin-bottom:10px;
+    }
+    iframe {
+      width: 100%;
+      height: calc(100vh - 80px);
+      border: none;
+    }
+    .nav-btn {
+      display:block;
+      width:100%;
+      background:#00aa57;
+      color:white;
+      padding:12px;
+      text-align:center;
+      border:none;
+      cursor:pointer;
+      font-size:16px;
+      margin-bottom:10px;
+      border-radius:5px;
+    }
+    .nav-btn:hover { background:#008b47; }
+  </style>
+</head>
+<body>
+  <div class="dashboard">
+    <!-- Left Panel -->
+    <div class="left-panel">
+      <h2>Medicine Management</h2>
+      <button class="nav-btn" onclick="loadAdd()">➕ Add Medicines</button>
+      <iframe id="left-frame" src="/pharmacy/add/"></iframe>
+    </div>
+
+    <!-- Right Panel -->
+    <div class="right-panel">
+      <h2>Added Medicines</h2>
+      <iframe id="right-frame" src="/pharmacy/added/"></iframe>
+    </div>
+  </div>
+
+  <script>
+    function loadAdd(){
+      document.getElementById("left-frame").src = "/pharmacy/add/";
+    }
+  </script>
+</body>
+</html>

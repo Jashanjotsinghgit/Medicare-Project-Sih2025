@@ -302,7 +302,12 @@
                     otpInput.disabled = true;
                     
                     setTimeout(() => {
-                        window.location.href = data.redirect_url || '/admin-portal/';
+                        if(data.returnPage == "pharmacy"){
+                            window.location.href = data.redirect_url || '/pharmacy-dashboard/';
+                        }
+                        else{
+                            window.location.href = data.redirect_url || '/admin-portal/';
+                        }
                     }, 1500);
                 } else {
                     showMessage(data.message || 'Invalid OTP. Please try again.', 'error');

@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Add Medicines</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      padding: 20px;
+    }
+    .medicine-list {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    .medicine-list th, .medicine-list td {
+      padding: 12px;
+      border-bottom: 1px solid #ddd;
+      text-align: left;
+    }
+    .medicine-list th {
+      background: #00aa57;
+      color: white;
+    }
+    .add-btn {
+      background: #ff4d00;
+      color: white;
+      border: none;
+      padding: 8px 12px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    .add-btn:hover {
+      background: #d93f00;
+    }
+    /* Modal */
+    .modal {
+      display: none;
+      position: fixed;
+      z-index: 9999;
+      left: 0; top: 0;
+      width: 100%; height: 100%;
+      background: rgba(0,0,0,0.5);
+      justify-content: center;
+      align-items: center;
+    }
+    .modal-content {
+      background: #fff;
+      padding: 20px;
+      border-radius: 6px;
+      width: 350px;
+      text-align: center;
+    }
+    .modal-content h3 { margin-bottom: 15px; }
+    .modal-content input {
+      width: 80%;
+      margin: 10px auto;
+      padding: 8px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      display: block;
+    }
+    .modal-content button {
+      margin: 10px;
+      padding: 8px 16px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    .save-btn {
+      background: #00aa57;
+      color: white;
+    }
+    .cancel-btn {
+      background: #ccc;
+    }
+  </style>
+</head>
+<body>
+  <h3>Available Medicines</h3>
+  <table class="medicine-list">
+    <thead>
+      <tr>
+        <th>Medicine Name</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      <!-- Example medicines (later fetch from DB) -->
+      <tr>
+        <td>Paracetamol</td>
+        <td><button class="add-btn" onclick="openModal('Paracetamol')">➕</button></td>
+      </tr>
+      <tr>
+        <td>Amoxicillin</td>
+        <td><button class="add-btn" onclick="openModal('Amoxicillin')">➕</button></td>
+      </tr>
+      <tr>
+        <td>Cetrizine</td>
+        <td><button class="add-btn" onclick="openModal('Cetrizine')">➕</button></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- Modal -->
+  <div id="quantityModal" class="modal">
+    <div class="modal-content">
+      <h3 id="modalTitle">Add Quantity</h3>
+      <form id="addMedicineForm" method="POST" action="/pharmacy/add/">
+        {% csrf_token %}
+        <input type="hidden" name="name" id="medicineName">
+        <input type="number" name="packs" placeholder="Enter Packs" required>
+        <input type="number" name="individual" placeholder="Enter Individuals" required>
+        <button type="submit" class="save-btn">Save</button>
+        <button type="button" class="cancel-btn" onclick="closeModal()">Cancel</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    function openModal(medName) {
+      document.getElementById("medicineName").value = medName;
+      document.getElementById("modalTitle").innerText = "Add " + medName;
+      document.getElementById("quantityModal").style.display = "flex";
+    }
+    function closeModal() {
+      document.getElementById("quantityModal").style.display = "none";
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Added Medicines</title>
+  <style>
+    table { width:100%; border-collapse:collapse; margin-top:20px; }
+    th, td {
+      border:1px solid #ddd;
+      padding:8px;
+      text-align:center;
+    }
+    th { background:#00aa57; color:white; }
+  </style>
+</head>
+<body>
+  <h3>Medicines in Stock</h3>
+  <table>
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Packs</th>
+        <th>Individuals</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for med in medicines %}
+      <tr>
+        <td>{{ med.name }}</td>
+        <td>{{ med.packs }}</td>
+        <td>{{ med.individual }}</td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="3">No medicines added yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</body>
+</html>
