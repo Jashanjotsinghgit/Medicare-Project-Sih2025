@@ -240,10 +240,13 @@ def otp_validation(request):
     
     if request.method == "POST":
             entered_otp = request.POST.get("otp")
-
-            if entered_otp == stored_otp:
+            print(entered_otp,stored_otp)
+            print(type(entered_otp),type(stored_otp))
+            if entered_otp == str(stored_otp):
+                print("yes in if")
                 # Save to DB
                 try: 
+                    print("yes in try")
                     print(pending_data)
                     dob_string = pending_data['dob']
                     dob_date_object = datetime.datetime.strptime(dob_string, '%Y-%m-%d')
@@ -263,6 +266,7 @@ def otp_validation(request):
 
                 return JsonResponse({"success": True, "message": "Registered Successfully", "patientId": pending_data["patientId"]})
             else:
+                print("Yes in else")
                 return JsonResponse({"success": False, "message": "Invalid OTP, try again."})
 
     return render(request, "home/otp_validation.html")

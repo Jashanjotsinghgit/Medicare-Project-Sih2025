@@ -162,6 +162,24 @@ body {
   opacity: 0.9;
 }
 
+.loading-spinner {
+            display: none;
+            width: 20px;
+            height: 20px;
+            border: 2px solid transparent;
+            border-top: 2px solid white;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-right: 8px;
+}
+
+.signin-button.loading .loading-spinner {
+            display: inline-block;
+}
+
+.signin-button.loading .btn-text {
+            opacity: 0.7;
+}
 .signin-button:active {
   transform: translateY(1px);
 }
@@ -171,6 +189,10 @@ body {
 .error{
   color: red;
 }
+ @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
 /* Responsive design */
 @media (max-width: 640px) {
   .container {
@@ -249,7 +271,8 @@ body {
 
                     <!-- Sign In Button -->
                     <button type="submit" class="signin-button">
-                        Log In
+                      <div class="loading-spinner"></div>
+                      <span class="btn-text">Log In</span>
                     </button>
                 </form>
             </div>
@@ -261,6 +284,8 @@ body {
         const togglePassword = document.getElementById('togglePassword');
         const passwordInput = document.getElementById('password');
         const eyeIcon = togglePassword.querySelector('.eye-icon');
+        const submitBtn = document.querySelector('.signin-button');
+
 
         togglePassword.addEventListener('click', function() {
             const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
@@ -288,10 +313,20 @@ body {
             }
             return cookieValue;
         }
+         // Helper functions
+        function setLoading(loading) {
+            if (loading) {
+                submitBtn.classList.add('loading');
+                submitBtn.disabled = true;
+            } else {
+                submitBtn.classList.remove('loading');
+                submitBtn.disabled = false;
+            }
+        }
 
         document.getElementById('loginForm').addEventListener('submit', async function(event) {
             event.preventDefault(); // Prevent the default form submission (full page reload)
-            console.log("Here")
+            setLoading(true);
             const email = document.getElementById('email').value;
             const password = document.getElementById('password').value;
             const errorDiv = document.getElementById('error-message');
@@ -311,7 +346,8 @@ body {
                 });
 
                 const result = await response.json();
-
+            setLoading(false);
+                
                 if (response.ok && result.success) {
                     // Success case: show message and then redirect
                     successDiv.textContent = result.message;
@@ -322,6 +358,8 @@ body {
                 }
 
             } catch (error) {
+            setLoading(false);
+
                 console.error('Login error:', error);
                 errorDiv.textContent = 'An unexpected error occurred. Please try again.';
             }
