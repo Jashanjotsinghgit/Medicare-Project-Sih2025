@@ -79,49 +79,68 @@ def query(request):
         except Exception as e:
             return JsonResponse({"error": f"An unexpected error occurred: {e}"}, status=500)
         
+from django.http import JsonResponse
+from transformers import AutoTokenizer, AutoModelForSequenceClassification
+import tensorflow as tf
+import numpy as np
+import json
+import torch
 
+def predict_diagnosis(request):
+    if request.method == "POST": 
+# Model name
+        try: 
+            sym = request.POST.get('symptoms')
+            model_name = "OzzeY72/biobert-symptom2disease"
 
-# from django.http import JsonResponse
-# from transformers import TFAutoModelForSequenceClassification, AutoTokenizer
-# import tensorflow as tf
-# import numpy as np
-# import json
+            # Manual mapping of indices to disease names
+            id2disease = {
+                0: "Allergy",
+                1: "Asthma",
+                2: "Bronchitis",
+                3: "Chickenpox",
+                4: "Common Cold",
+                5: "COVID-19",
+                6: "Dengue",
+                7: "Diabetes",
+                8: "Flu",
+                9: "Hypertension",
+                10: "Influenza",
+                11: "Malaria",
+                12: "Migraine",
+                13: "Pneumonia",
+                14: "Sinusitis",
+                15: "Tuberculosis",
+                16: "Typhoid",
+                17: "Urinary Tract Infection",
+                18: "Hepatitis",
+                19: "Gastroenteritis",
+                20: "Heart Disease",
+                21: "Arthritis",
+                22: "Anemia",
+                23: "Epilepsy",
+                24: "Depression"
+            }
 
-# # Load model at startup
-# MODEL_NAME = "Zabihin/Symptom_to_Diagnosis"
-# tokenizer = AutoTokenizer.from_pretrained(MODEL_NAME)
-# model = TFAutoModelForSequenceClassification.from_pretrained(MODEL_NAME)
+            # Load tokenizer and model
+            tokenizer = AutoTokenizer.from_pretrained(model_name)
+            model = AutoModelForSequenceClassification.from_pretrained(model_name)
 
-# # Sample labels - replace with actual from the model
-# LABELS = [
-#     "Flu", "Migraine", "Heart Disease", "Common Cold",
-#     "Diabetes", "Hypertension", "COVID-19", "Asthma",
-#     "Pneumonia", "Gastritis", "Anxiety"
-# ]
+            inputs = tokenizer(sym, return_tensors="pt")
 
-# def predict_diagnosis(request):
-#     if request.method == "POST":
-#         data = json.loads(request.body)
-#         symptom_text = data.get("symptoms", "")
+                # Predict
+            with torch.no_grad():
+                outputs = model(**inputs)
 
-#         if not symptom_text:
-#             return JsonResponse({"error": "No symptoms provided"}, status=400)
+                # Get predicted class index
+            predicted_class_idx = torch.argmax(outputs.logits, dim=1).item()
 
-#         # Tokenize and predict
-#         inputs = tokenizer(symptom_text, return_tensors="tf", truncation=True, padding=True)
-#         outputs = model(inputs)
-#         predictions = tf.nn.softmax(outputs.logits, axis=-1)
+                # Get predicted disease
+            predicted_diagnosis = id2disease.get(predicted_class_idx, str(predicted_class_idx))
 
-#         # Extract top 3 probable conditions
-#         top_indices = np.argsort(predictions.numpy()[0])[::-1][:3]
-#         top_conditions = [
-#             {"condition": LABELS[i], "probability": float(predictions[0][i])}
-#             for i in top_indices
-#         ]
+            return JsonResponse({"success":True, 'symptoms': predict_diagnosis})
+        except Exception as e:
+            return JsonResponse({"success":False, 'error': "Something Went Wrong"})
+            # Output the single decision
+    return render(request,"index2.html")
 
-#         return JsonResponse({
-#             "symptoms": symptom_text,
-#             "predictions": top_conditions
-#         })
-
-#     return render(request,"index2.html")

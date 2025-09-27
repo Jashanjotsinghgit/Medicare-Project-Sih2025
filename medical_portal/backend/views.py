@@ -1,5 +1,5 @@
 from django.shortcuts import render, HttpResponse, redirect
-from .models import users_collection, doctors_collection, admin_collection, patients_collection
+from .models import users_collection, doctors_collection, admin_collection, patients_collection,medicines_collection
 from medical_portal.db_connection import get_next_dr_id, get_next_appt_id, get_next_patient_id, get_next_pharmacist_id
 import datetime
 from django.http import JsonResponse, HttpResponseRedirect
@@ -8,6 +8,7 @@ from django.contrib.auth import logout
 from django.views.decorators.csrf import csrf_exempt
 from django.utils.timezone import now
 from .utils import otp_forward
+from .models import pharmacists_collection
 # Create your views here.
 
 def hello(request):
@@ -177,8 +178,6 @@ def register_doctor(request):
                     else:
                         return JsonResponse({"success": False, "message":  otp_response[1]})
                 except Exception as e:
-                    print("not added doctor some error")
-                    print(e)
                     return JsonResponse({"success": False, "message": str(e)}, status=500)
             else: 
                 return JsonResponse({"success": False, "message": "Doctor already Existed with same email or phone"})
@@ -234,39 +233,45 @@ def register_patient(request):
 def otp_validation(request):
     stored_otp = request.session.get("otp")
     pending_data = request.session.get("pending_data")
-    print("Ethe vi a gya")
     if not stored_otp or not pending_data:
         return redirect('admin-portal')
     
     if request.method == "POST":
             entered_otp = request.POST.get("otp")
             print(entered_otp,stored_otp)
-            print(type(entered_otp),type(stored_otp))
             if entered_otp == str(stored_otp):
-                print("yes in if")
+                returnPage = ""
                 # Save to DB
-                try: 
-                    print("yes in try")
-                    print(pending_data)
-                    dob_string = pending_data['dob']
-                    dob_date_object = datetime.datetime.strptime(dob_string, '%Y-%m-%d')
-                    pending_data['dob'] = dob_date_object
-                    pending_data["createdAt"] = datetime.datetime.utcnow() 
-                    if pending_data["patientId"]:
-                        patients_collection.insert_one(pending_data)
-                    elif pending_data["doctorId"]:
-                        doctors_collection.insert_one(pending_data)
+                print("hello")
+                try:
+                    if "pharmacistId" in pending_data:
+                        print("world")
+                        returnPage = "pharmacy"
+                        pending_data["createdAt"] = datetime.datetime.utcnow() 
+                        pharmacists_collection.insert_one(pending_data)
+                    else:
+                        print("HI")
+                        dob_string = pending_data['dob']
+                        dob_date_object = datetime.datetime.strptime(dob_string, '%Y-%m-%d')
+                        pending_data['dob'] = dob_date_object
+                        pending_data["createdAt"] = datetime.datetime.utcnow() 
+                        if pending_data["patientId"]:
+                            returnPage = "patient"
+                            patients_collection.insert_one(pending_data)
+                        elif pending_data["doctorId"]:
+                            returnPage = "doctor"
+                            doctors_collection.insert_one(pending_data)
 
                 except Exception as e:
+                    print("jashan")
                     print(e)
                     return JsonResponse({"success": False, "error": str(e)}, status=500)
                 # Clear session
                 del request.session['pending_data']
                 del request.session['otp']
 
-                return JsonResponse({"success": True, "message": "Registered Successfully", "patientId": pending_data["patientId"]})
+                return JsonResponse({"success": True, "message": "Registered Successfully", "forward": returnPage})
             else:
-                print("Yes in else")
                 return JsonResponse({"success": False, "message": "Invalid OTP, try again."})
 
     return render(request, "home/otp_validation.html")
@@ -274,7 +279,148 @@ def otp_validation(request):
 
 def pharmacy_portal(request):
     print("Pharmacy portal accesed")
-    return render(request,'pharmacy-portal/index.html')
+    return render(request,'pharmacy-portal/pharmacy-portal.html')
+
+
+def pharmacy_login(request):
+    # Example: Insert a sample pharmacist (for testing/demo purposes)
+    # pharmacists_collection.insert_one({
+    #     "name": "Ananya Gupta",
+    #     "email": "ananya@example.com",
+    #     "password": "ananyapass",
+    #     "phone": "9876500006",
+    #     "gender": "female",
+    #     "shopName": "Ananya Medicals",
+    #     "address": "45 City Plaza, Pune, MH",
+    #     "aadhar": "123456789006",
+    #     "photo": "https://example.com/photos/ananya_gupta.jpg",
+    #     "createdAt": datetime.datetime(2025, 9, 13, 10, 25, 0),
+    #     "updatedAt": datetime.datetime(2025, 9, 13, 10, 25, 0)
+    # })
+
+    if request.method == "POST":
+        try:
+            data = json.loads(request.body.decode('utf-8'))
+            shop_name = data.get("shop_name")
+            email = data.get("email")
+            password = data.get("password")
+
+            pharmacy_doc = pharmacists_collection.find_one({
+                "shopName": shop_name,
+                "email": email,
+                "password": password
+            })
+            if pharmacy_doc:
+                request.session['pharmacist_id'] = str(pharmacy_doc.get('_id'))
+                return JsonResponse({"success": True, "message": "Login successful"})
+            else:
+                return JsonResponse({"success": False, "message": "Invalid credentials"}, status=401)
+        except Exception as e:
+            return JsonResponse({"success": False, "message": "Error: " + str(e)}, status=500)
+    return render(request, "pharmacy-portal/pharmacy_login.html")
+    
+
+    if request.method == "POST":
+        try:
+            data = json.loads(request.body)
+            shop_name = data.get("shop_name")
+            email = data.get("email")
+            password = data.get("password")
+
+            try:
+                # Replace Pharmacy.objects.get with your actual pharmacy collection query
+                pharmacy_doc = pharmacists_collection.find_one({
+                    "shop_name": shop_name,
+                    "email": email,
+                    "password": password
+                })
+                if not pharmacy_doc:
+                    raise Exception("Invalid credentials")
+                return JsonResponse({"success": True, "message": "Login successful"})
+            except Exception:
+                return JsonResponse({"success": False, "message": "Invalid credentials"}, status=400)
+                return JsonResponse({"success": False, "message": "Invalid credentials"}, status=400)
+        except Exception as e:
+            return JsonResponse({"success": False, "message": "Error: " + str(e)}, status=500)
+    return render(request, "pharmacy-portal/pharmacy_login.html")
+
+@csrf_exempt
+def pharmacy_register(request):
+    if request.method == "POST":
+
+        print("outside try")
+        try:
+            print("Hello world")
+            name = request.POST.get("name")
+            email = request.POST.get("email")
+            password = request.POST.get("password")
+            phone = request.POST.get("phone")
+            gender = request.POST.get("gender")
+            shop_name = request.POST.get("shop_name")
+            address = request.POST.get("address")
+            aadhar = request.POST.get("aadhar")
+            photo = request.FILES.get("photo")
+
+            # Check if pharmacist with same email or aadhar already exists in MongoDB
+            if pharmacists_collection.find_one({"email": email, "aadhar": aadhar}):
+                return JsonResponse({"success": False, "message": "User already exists with this email or aadhar"}, status=400)
+            print("Hello world xxxxx")
+
+            pharmacist = {
+                "name": name,
+                "pharmacistId": get_next_pharmacist_id(),
+                "email": email,
+                "password": password,
+                "phone": phone,
+                "gender": gender,
+                "shopName": shop_name,
+                "address": address,
+                "aadhar": aadhar,
+                "photo": photo.name if photo else "",
+          
+            }
+            # No need to call pharmacy.save() since we're using MongoDB's insert_one above
+            # pharmacists_collection.insert_one(pharmacist) already saves the data
+             # Generate OTP
+            otp_response = otp_forward(phone)
+            if otp_response[0] == True:
+                        otp = otp_response[2]
+                        # Save patient data + otp in session
+                        request.session['pending_data'] = pharmacist
+                        request.session['otp'] = otp
+                        # Call SMS API here (Twilio, MSG91, etc.)
+                        print(f"OTP for {phone}: {otp}")  # replace with actual SMS send
+                        return JsonResponse({"success": True, "message": "OTP sent to phone. Please verify."})
+            else:
+                    return JsonResponse({"success": False, "message":  otp_response[1]})
+        except Exception as e:
+            print(e)
+            return JsonResponse({"success": False, "message": "Error: " + str(e)}, status=500)
+    return render(request, "pharmacy-portal/pharmacy_register.html")
+
+def pharmacy_dashboard(request):
+    return render(request, "pharmacy-portal/pharmacy_dashboard.html")
+
+def add_medicine(request):
+    medicines_collection.insert_one({"name": "Saridon"})
+    if request.method == "POST":
+        name = request.POST["name"]
+        packs = int(request.POST["packs"])
+        individual = int(request.POST["individual"])
+        # Save medicine to MongoDB 'medicines' collection
+        pharmacists_collection.database['medicines'].insert_one({
+            "name": name,
+            "packs": packs,
+            "individual": individual
+        })
+        return redirect("/pharmacy/added/")
+    return render(request, "pharmacy-portal/add_medicine.html")
+
+def added_medicines(request):
+    # Replace Medicine.objects.all() with your MongoDB query
+    medicines = list(pharmacists_collection.database['medicines'].find())
+    return render(request, "pharmacy-portal/added_medicines.html", {"medicines": medicines})
+
 
 def Logout(request):
     # This clears session data

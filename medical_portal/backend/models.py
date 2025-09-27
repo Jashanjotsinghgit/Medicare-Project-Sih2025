@@ -7,3 +7,5 @@ users_collection = db.users
 doctors_collection = db.doctors
 patients_collection = db.patients  
 admin_collection = db.admin
+pharmacists_collection = db.pharmacists
+medicines_collection = db.medicines

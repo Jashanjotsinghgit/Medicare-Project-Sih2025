@@ -1,1 +1,3 @@
 medical_portal/.env
+__pycache__/
+*.pyc
