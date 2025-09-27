@@ -242,12 +242,15 @@ def otp_validation(request):
             if entered_otp == str(stored_otp):
                 returnPage = ""
                 # Save to DB
+                print("hello")
                 try:
-                    if pending_data["pharmacistId"]:
+                    if "pharmacistId" in pending_data:
+                        print("world")
                         returnPage = "pharmacy"
                         pending_data["createdAt"] = datetime.datetime.utcnow() 
                         pharmacists_collection.insert_one(pending_data)
                     else:
+                        print("HI")
                         dob_string = pending_data['dob']
                         dob_date_object = datetime.datetime.strptime(dob_string, '%Y-%m-%d')
                         pending_data['dob'] = dob_date_object
@@ -260,6 +263,7 @@ def otp_validation(request):
                             doctors_collection.insert_one(pending_data)
 
                 except Exception as e:
+                    print("jashan")
                     print(e)
                     return JsonResponse({"success": False, "error": str(e)}, status=500)
                 # Clear session
@@ -275,7 +279,7 @@ def otp_validation(request):
 
 def pharmacy_portal(request):
     print("Pharmacy portal accesed")
-    return render(request,'pharmacy-portal/pharmacy_portal.html')
+    return render(request,'pharmacy-portal/pharmacy-portal.html')
 
 
 def pharmacy_login(request):

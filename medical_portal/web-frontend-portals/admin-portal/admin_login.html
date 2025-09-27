@@ -3,166 +3,379 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin Login Portal</title>
+    <title>Admin Login - AI Smart Health Care</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts matching main website -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;800;900&family=Poppins:wght@300;400;500;600;700;800;900&family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    
     <style>
+        :root {
+            /* Matching main website color scheme */
+            --primary: #1e40af;
+            --primary-light: #3b82f6;
+            --primary-dark: #1e3a8a;
+            --secondary: #0891b2;
+            --secondary-light: #06b6d4;
+            --accent: #059669;
+            --accent-light: #10b981;
+            --background: #f8fafc;
+            --surface: #ffffff;
+            --surface-elevated: #f1f5f9;
+            --text-primary: #0f172a;
+            --text-secondary: #334155;
+            --text-muted: #64748b;
+            --gradient-primary: linear-gradient(135deg, #1e40af 0%, #0891b2 100%);
+            --gradient-secondary: linear-gradient(135deg, #0891b2 0%, #059669 100%);
+            --shadow-soft: 0 10px 40px rgba(30, 64, 175, 0.1);
+            --shadow-hover: 0 20px 60px rgba(30, 64, 175, 0.15);
+            --shadow-strong: 0 25px 80px rgba(30, 64, 175, 0.2);
+            --dark-object: #1e293b;
+        }
+
         * {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-}
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
 
-body {
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  background-color: #f2f0ef;
-  min-height: 100vh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 1rem;
-}
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--background);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            position: relative;
+            overflow-x: hidden;
+        }
 
-.container {
-  width: 100%;
-  max-width: 28rem;
-}
+        /* Animated background matching main website */
+        .animated-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: linear-gradient(-45deg, #f8fafc, #f1f5f9, #e2e8f0, #cbd5e1);
+            background-size: 400% 400%;
+            animation: gradientShift 25s ease infinite;
+        }
 
-.login-card {
-  background: white;
-  border-radius: 0.5rem;
-  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
-  overflow: hidden;
-}
+        .animated-bg::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                radial-gradient(circle at 20% 80%, rgba(30, 64, 175, 0.05) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(8, 145, 178, 0.05) 0%, transparent 50%),
+                radial-gradient(circle at 40% 40%, rgba(5, 150, 105, 0.05) 0%, transparent 50%);
+        }
 
-.card-header {
-  padding: 2rem 2rem 2rem 2rem;
-  padding-bottom: 2rem;
-}
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
 
-.title {
-  font-size: 1.875rem;
-  font-weight: 700;
-  color: #00aa57;
-  margin-bottom: 0.5rem;
-  line-height: 1.2;
-}
+        /* Floating medical objects */
+        .floating-objects {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
 
-.subtitle {
-  color: #6b7280;
-  font-size: 0.875rem;
-  line-height: 1.4;
-}
+        .floating-object {
+            position: absolute;
+            animation: float 8s ease-in-out infinite;
+            opacity: 0.15;
+            color: var(--dark-object);
+            text-shadow: 0 4px 20px rgba(30, 41, 59, 0.3);
+            filter: drop-shadow(0 0 10px rgba(30, 64, 175, 0.2));
+        }
 
-.card-content {
-  padding: 0 2rem 2rem 2rem;
-}
+        .floating-object:nth-child(1) {
+            top: 10%;
+            left: 5%;
+            font-size: 3rem;
+            animation: floatLeft 15s ease-in-out infinite;
+        }
 
-.login-form {
-  display: flex;
-  flex-direction: column;
-  gap: 1.5rem;
-}
+        .floating-object:nth-child(2) {
+            top: 20%;
+            right: 8%;
+            font-size: 2.5rem;
+            animation: floatRight 12s ease-in-out infinite;
+        }
 
-.form-group {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-}
+        .floating-object:nth-child(3) {
+            bottom: 30%;
+            left: 3%;
+            font-size: 2.8rem;
+            animation: floatLeft 18s ease-in-out infinite;
+        }
 
-.form-label {
-  font-size: 0.875rem;
-  font-weight: 500;
-  color: #374151;
-}
+        .floating-object:nth-child(4) {
+            bottom: 15%;
+            right: 6%;
+            font-size: 3.2rem;
+            animation: floatRight 14s ease-in-out infinite;
+        }
 
-.form-input {
-  height: 3rem;
-  padding: 0 0.75rem;
-  border: 1px solid #d1d5db;
-  border-radius: 0.375rem;
-  font-size: 1rem;
-  transition: border-color 0.2s, box-shadow 0.2s;
-  background: white;
-}
+        @keyframes floatLeft {
+            0%, 100% { transform: translateY(0px) translateX(0px) rotate(0deg); opacity: 0.1; }
+            25% { transform: translateY(-30px) translateX(10px) rotate(5deg); opacity: 0.2; }
+            50% { transform: translateY(-15px) translateX(-8px) rotate(-3deg); opacity: 0.15; }
+            75% { transform: translateY(20px) translateX(8px) rotate(2deg); opacity: 0.18; }
+        }
 
-.form-input:focus {
-  outline: none;
-  border-color: #00aa57;
-  box-shadow: 0 0 0 3px rgba(0, 170, 87, 0.1);
-}
+        @keyframes floatRight {
+            0%, 100% { transform: translateY(0px) translateX(0px) rotate(0deg); opacity: 0.1; }
+            25% { transform: translateY(-25px) translateX(-8px) rotate(-4deg); opacity: 0.18; }
+            50% { transform: translateY(-10px) translateX(12px) rotate(6deg); opacity: 0.22; }
+            75% { transform: translateY(18px) translateX(-10px) rotate(-3deg); opacity: 0.15; }
+        }
 
-.form-input::placeholder {
-  color: #9ca3af;
-}
+        .container {
+            width: 40%;
+            z-index: 10;
+            position: relative;
+        }
 
-.password-container {
-  position: relative;
-}
+        .login-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(25px);
+            border-radius: 25px;
+            box-shadow: var(--shadow-strong);
+            overflow: hidden;
+            border: 1px solid rgba(30, 64, 175, 0.1);
+            transition: all 0.3s ease;
+        }
 
-.password-input {
-    width: 100%;
-  padding-right: 3rem;
-}
+        .login-card:hover {
+            box-shadow: 0 30px 100px rgba(30, 64, 175, 0.25);
+            transform: translateY(-5px);
+        }
 
-.password-toggle {
-  position: absolute;
-  right: 0.75rem;
-  top: 50%;
-  transform: translateY(-50%);
-  background: none;
-  border: none;
-  color: #9ca3af;
-  cursor: pointer;
-  padding: 0.25rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: color 0.2s;
-}
+        .card-header {
+            padding: 3rem 2.5rem 2rem 2.5rem;
+            text-align: center;
+            position: relative;
+        }
 
-.password-toggle:hover {
-  color: #6b7280;
-}
+        .card-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--gradient-primary);
+        }
 
-.eye-icon {
-  width: 1.25rem;
-  height: 1.25rem;
-}
+        .logo-section {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1.5rem;
+        }
 
-.forgot-password-container {
-  display: flex;
-  justify-content: flex-end;
-}
+        .logo-icon {
+            width: 60px;
+            height: 60px;
+            margin-right: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            animation: pulse 3s ease-in-out infinite;
+        }
 
-.forgot-password {
-  font-size: 0.875rem;
-  font-weight: 500;
-  color: #00aa57;
-  text-decoration: none;
-  transition: text-decoration 0.2s;
-}
+        .logo-icon img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            filter: drop-shadow(0 4px 15px rgba(30, 64, 175, 0.3));
+        }
 
-.forgot-password:hover {
-  text-decoration: underline;
-}
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
 
-.signin-button {
-  width: 100%;
-  height: 3rem;
-  background-color: #ff4d00;
-  color: white;
-  font-weight: 500;
-  font-size: 1rem;
-  border: none;
-  border-radius: 0.375rem;
-  cursor: pointer;
-  transition: opacity 0.2s;
-}
+        .brand-text {
+            font-family: 'Poppins', sans-serif;
+            font-weight: 800;
+            font-size: 1.5rem;
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: -0.5px;
+        }
 
-.signin-button:hover {
-  opacity: 0.9;
-}
+        .title {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.5rem;
+            line-height: 1.2;
+        }
 
-.loading-spinner {
+        .subtitle {
+            color: var(--text-secondary);
+            font-family: 'Inter', sans-serif;
+            font-size: 1rem;
+            line-height: 1.4;
+            font-weight: 500;
+        }
+
+        .card-content {
+            padding: 0 2.5rem 3rem 2.5rem;
+        }
+
+        .login-form {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .form-label {
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            letter-spacing: 0.3px;
+        }
+
+        .form-input {
+            height: 3.5rem;
+            padding: 0 1rem;
+            border: 2px solid rgba(30, 64, 175, 0.2);
+            border-radius: 12px;
+            font-size: 1rem;
+            font-family: 'Inter', sans-serif;
+            transition: all 0.3s ease;
+            background: rgba(248, 250, 252, 0.8);
+            color: var(--text-primary);
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(30, 64, 175, 0.1);
+            background: rgba(255, 255, 255, 0.9);
+            transform: translateY(-2px);
+        }
+
+        .form-input::placeholder {
+            color: var(--text-muted);
+            font-weight: 400;
+        }
+
+        .password-container {
+            position: relative;
+        }
+
+        .password-input {
+            width: 100%;
+            padding-right: 3.5rem;
+        }
+
+        .password-toggle {
+            position: absolute;
+            right: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            padding: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            border-radius: 8px;
+        }
+
+        .password-toggle:hover {
+            color: var(--primary);
+            background: rgba(30, 64, 175, 0.1);
+        }
+
+        .eye-icon {
+            width: 1.25rem;
+            height: 1.25rem;
+        }
+
+        .signin-button {
+            width: 100%;
+            height: 3.5rem;
+            background: var(--gradient-primary);
+            color: white;
+            font-family: 'Poppins', sans-serif;
+            font-weight: 600;
+            font-size: 1.1rem;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            box-shadow: 0 8px 25px rgba(30, 64, 175, 0.3);
+        }
+
+        .signin-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+            transition: left 0.6s;
+        }
+
+        .signin-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(30, 64, 175, 0.4);
+        }
+
+        .signin-button:hover::before {
+            left: 100%;
+        }
+
+        .signin-button:active {
+            transform: translateY(-1px);
+        }
+
+        .loading-spinner {
             display: none;
             width: 20px;
             height: 20px;
@@ -171,83 +384,184 @@ body {
             border-radius: 50%;
             animation: spin 1s linear infinite;
             margin-right: 8px;
-}
+        }
 
-.signin-button.loading .loading-spinner {
+        .signin-button.loading .loading-spinner {
             display: inline-block;
-}
+        }
 
-.signin-button.loading .btn-text {
+        .signin-button.loading .btn-text {
             opacity: 0.7;
-}
+        }
 
-.signin-button:active {
-  transform: translateY(1px);
-}
-.success{
-  color: #00aa57;
-}
-.error{
-  color: red;
-}
- @keyframes spin {
+        @keyframes spin {
             0% { transform: rotate(0deg); }
             100% { transform: rotate(360deg); }
         }
 
-/* Responsive design */
-@media (max-width: 640px) {
-  .container {
-    padding: 0.5rem;
-  }
+        .message-container {
+            margin: 1rem 0;
+        }
 
-  .card-header,
-  .card-content {
-    padding-left: 1.5rem;
-    padding-right: 1.5rem;
-  }
+        .message {
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            font-family: 'Inter', sans-serif;
+            font-weight: 500;
+            text-align: center;
+            display: none;
+        }
 
-  .title {
-    font-size: 1.5rem;
-  }
-}
+        .success {
+            background: rgba(5, 150, 105, 0.1);
+            color: var(--accent);
+            border: 1px solid rgba(5, 150, 105, 0.3);
+        }
 
+        .error {
+            background: rgba(220, 38, 38, 0.1);
+            color: #dc2626;
+            border: 1px solid rgba(220, 38, 38, 0.3);
+        }
+
+        /* Admin badge */
+        .admin-badge {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: linear-gradient(135deg, #dc2626, #ef4444);
+            color: white;
+            padding: 6px 12px;
+            border-radius: 15px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            animation: bounce 2s infinite;
+            box-shadow: 0 3px 12px rgba(220, 38, 38, 0.4);
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-8px); }
+            60% { transform: translateY(-4px); }
+        }
+
+        /* Responsive design */
+        @media (max-width: 640px) {
+            .container {
+                padding: 0.5rem;
+                max-width: 2rem;
+            }
+
+            .card-header,
+            .card-content {
+                padding-left: 1.5rem;
+                padding-right: 1.5rem;
+            }
+
+            .title {
+                font-size: 2rem;
+            }
+
+            .brand-text {
+                font-size: 1.2rem;
+            }
+
+            .logo-icon {
+                width: 45px;
+                height: 45px;
+            }
+
+            .floating-object {
+                display: none;
+            }
+        }
     </style>
 </head>
 <body>
-    <div class="container">
+ <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-spinner"></div>
+    </div>
+
+    <!-- Animated Background -->
+    <div class="animated-bg"></div>
+
+    <!-- Floating 3D Objects -->
+    <div class="floating-objects">
+        <!-- Enhanced floating medical objects with darker colors -->
+        <div class="floating-object"><i class="fas fa-heartbeat"></i></div>
+        <div class="floating-object"><i class="fas fa-user-md"></i></div>
+        <div class="floating-object"><i class="fas fa-stethoscope"></i></div>
+        <div class="floating-object"><i class="fas fa-pills"></i></div>
+        <div class="floating-object"><i class="fas fa-syringe"></i></div>
+        <div class="floating-object"><i class="fas fa-microscope"></i></div>
+        <div class="floating-object"><i class="fas fa-x-ray"></i></div>
+        <div class="floating-object"><i class="fas fa-dna"></i></div>
+        <div class="floating-object"><i class="fas fa-hospital"></i></div>
+        <div class="floating-object"><i class="fas fa-ambulance"></i></div>
+        <div class="floating-object"><i class="fas fa-thermometer"></i></div>
+        <div class="floating-object"><i class="fas fa-band-aid"></i></div>
+        <div class="floating-object"><i class="fas fa-virus"></i></div>
+        <div class="floating-object"><i class="fas fa-lungs"></i></div>
+        <div class="floating-object"><i class="fas fa-brain"></i></div>
+    </div>
+
+    <!-- Added floating stethoscope on right side after navbar -->
+    
+
+    <!-- Navigation -->
+    
+    <div class="container"f>
         <div class="login-card">
+            <!-- Admin Badge -->
+            <div class="admin-badge">Admin Only</div>
 
             <div class="card-header">
-                <h1 class="title">ADMIN LOG IN</h1>
+                <!-- Logo Section -->
+                <div class="logo-section">
+                    <div class="logo-icon">
+                        <img src="https://www.freepnglogos.com/uploads/medical-logo-png-5.png" alt="AI Smart Health Care Logo">
+                    </div>
+                    <div class="brand-text">AI Smart Health Care</div>
+                </div>
+                
+                <h1 class="title">ADMIN LOGIN</h1>
                 <p class="subtitle">Access your Administrative dashboard securely</p>
             </div>
 
             <div class="card-content">
                 <form id="loginForm" class="login-form" action="/admin-login/">
-                    <!-- Email Field -->
+                    {% csrf_token %}
+                    
+                    <!-- AdminId Field -->
                     <div class="form-group">
-                        <label for="adminId" class="form-label">AdminId</label>
+                        <label for="adminId" class="form-label">
+                            <i class="fas fa-user-shield me-2"></i>Admin ID
+                        </label>
                         <input
                             id="adminId"
                             type="text"
-                            placeholder="Enter you Id Here"
+                            placeholder="Enter your Admin ID"
                             class="form-input"
-                            name = "adminId"
+                            name="adminId"
                             required
                         />
                     </div>
 
                     <!-- Password Field -->
                     <div class="form-group">
-                        <label for="password" class="form-label">Password</label>
+                        <label for="password" class="form-label">
+                            <i class="fas fa-lock me-2"></i>Password
+                        </label>
                         <div class="password-container">
                             <input
                                 id="password"
                                 type="password"
-                                placeholder="••••••"
+                                placeholder="••••••••"
                                 class="form-input password-input"
-                                name = "password"
+                                name="password"
                                 required
                             />
                             <button type="button" id="togglePassword" class="password-toggle">
@@ -259,28 +573,25 @@ body {
                         </div>
                     </div>
 
-                    <!-- <div class="forgot-password-container">
-                        <a href="#" class="forgot-password">Forgot Password?</a>
-                    </div> -->
-
-                      <!-- Message divs will be added here -->
-                   
-            <div class="message-container">
-                <div id="success-message" class="message success">{{message}}</div>
-                <div id="error-message" class="message error">{{message}}</div>
-            </div>
-  
+                    <!-- Message Container -->
+                    <div class="message-container">
+                        <div id="success-message" class="message success">{{message}}</div>
+                        <div id="error-message" class="message error">{{message}}</div>
+                    </div>
 
                     <!-- Sign In Button -->
                     <button type="submit" class="signin-button">
-                      <div class="loading-spinner"></div>
-                      <span class="btn-text">Log In</span>
+                        <div class="loading-spinner"></div>
+                        <span class="btn-text">
+                            <i class="fas fa-sign-in-alt me-2"></i>Access Admin Portal
+                        </span>
                     </button>
                 </form>
             </div>
         </div>
     </div>
 
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script>
         // Toggle password visibility
         const togglePassword = document.getElementById('togglePassword');
@@ -299,7 +610,8 @@ body {
                 eyeIcon.innerHTML = '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>';
             }
         });
-          // Helper functions
+
+        // Helper functions
         function setLoading(loading) {
             if (loading) {
                 submitBtn.classList.add('loading');
@@ -325,6 +637,7 @@ body {
             return cookieValue;
         }
 
+        // Form submission with CSRF token preservation
         document.getElementById('loginForm').addEventListener('submit', async function(event) {
             setLoading(true);
             event.preventDefault(); // Prevent the default form submission (full page reload)
@@ -333,10 +646,12 @@ body {
             const errorDiv = document.getElementById('error-message');
             const successDiv = document.getElementById('success-message');
             
-            errorDiv.textContent = ''; // Clear any previous error messages
-            successDiv.textContent = ''; // Clear any previous success messages
-            try {
+            errorDiv.style.display = 'none';
+            successDiv.style.display = 'none';
+            errorDiv.textContent = '';
+            successDiv.textContent = '';
 
+            try {
                 const response = await fetch('{% url "admin-login" %}', {
                     method: 'POST',
                     headers: {
@@ -348,21 +663,49 @@ body {
                 
                 const result = await response.json();
                 setLoading(false);
+                
                 if (response.ok && result.success) {
                     // Success case: show message and then redirect
                     successDiv.textContent = result.message;
-                    window.location.href = "{% url 'admin-portal' %}";
+                    successDiv.style.display = 'block';
+                    setTimeout(() => {
+                        window.location.href = "{% url 'admin-portal' %}";
+                    }, 1500);
                 } else {
                     // Failure case: display error message
                     errorDiv.textContent = result.message;
+                    errorDiv.style.display = 'block';
                 }
 
             } catch (error) {
                 setLoading(false);
                 console.error('Login error:', error);
                 errorDiv.textContent = 'An unexpected error occurred. Please try again.';
+                errorDiv.style.display = 'block';
             }
         });
+
+        // Add floating animation to login card on load
+        window.addEventListener('load', function() {
+            const loginCard = document.querySelector('.login-card');
+            loginCard.style.animation = 'slideInUp 0.8s ease-out';
+        });
+
+        // Add keyframe for slide in animation
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes slideInUp {
+                from {
+                    opacity: 0;
+                    transform: translateY(50px);
+                }
+                to {
+                    opacity: 1;
+                    transform: translateY(0);
+                }
+            }
+        `;
+        document.head.appendChild(style);
     </script>
 </body>
 </html>
