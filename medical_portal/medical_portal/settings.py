@@ -27,7 +27,14 @@ DEBUG = True
 
 ALLOWED_HOSTS = []
 
+# Allows requests from ALL domains during development.
+# Be more restrictive in production.
+CORS_ALLOW_ALL_ORIGINS = True
 
+# If CORS_ALLOW_ALL_ORIGINS = False, you must list your front-end URL here
+# CORS_ALLOWED_ORIGINS = [
+#    'http://your-frontend-domain.com',
+# ]
 # Application definition
 
 INSTALLED_APPS = [
@@ -38,6 +45,7 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'backend',
+    'corsheaders'
 ]
 
 MIDDLEWARE = [
@@ -48,6 +56,8 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    'corsheaders.middleware.CorsMiddleware',  # MUST be first
+
 ]
 
 ROOT_URLCONF = 'medical_portal.urls'

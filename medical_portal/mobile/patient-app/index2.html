@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Symptom Checker</title>
+</head>
+<body>
+  <h2>Symptom Checker</h2>
+  <textarea id="symptoms" placeholder="Describe your symptoms here..."></textarea><br><br>
+  <button onclick="checkSymptoms()">Check Diagnosis</button>
+  <p id="result"></p>
+
+  <script>
+    function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.startsWith(name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+
+    async function checkSymptoms() {
+      const symptoms = document.getElementById('symptoms').value;
+      const response = await fetch('/api/predict/', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'
+            ,  'X-CSRFToken': getCookie("csrftoken")
+        },
+        body: JSON.stringify({symptoms})
+      });
+      const data = await response.json();
+      if(data.error){
+      document.getElementById('result').innerHTML = data.error;
+      }
+      else{
+          console.log("Hello")
+          let output = "Predictions:<br>";
+          data.predictions.forEach(item => {
+            output += `${item.condition}: ${(item.probability * 100).toFixed(2)}%<br>`;
+          });
+          document.getElementById('result').innerHTML = output;
+          console.log(data)
+      }
+      
+    }
+  </script>
+</body>
+</html>

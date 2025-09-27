@@ -78,3 +78,50 @@ def query(request):
             return JsonResponse({"error": f"API request failed: {e}"}, status=500)
         except Exception as e:
             return JsonResponse({"error": f"An unexpected error occurred: {e}"}, status=500)
+        
+
+
+# from django.http import JsonResponse
+# from transformers import TFAutoModelForSequenceClassification, AutoTokenizer
+# import tensorflow as tf
+# import numpy as np
+# import json
+
+# # Load model at startup
+# MODEL_NAME = "Zabihin/Symptom_to_Diagnosis"
+# tokenizer = AutoTokenizer.from_pretrained(MODEL_NAME)
+# model = TFAutoModelForSequenceClassification.from_pretrained(MODEL_NAME)
+
+# # Sample labels - replace with actual from the model
+# LABELS = [
+#     "Flu", "Migraine", "Heart Disease", "Common Cold",
+#     "Diabetes", "Hypertension", "COVID-19", "Asthma",
+#     "Pneumonia", "Gastritis", "Anxiety"
+# ]
+
+# def predict_diagnosis(request):
+#     if request.method == "POST":
+#         data = json.loads(request.body)
+#         symptom_text = data.get("symptoms", "")
+
+#         if not symptom_text:
+#             return JsonResponse({"error": "No symptoms provided"}, status=400)
+
+#         # Tokenize and predict
+#         inputs = tokenizer(symptom_text, return_tensors="tf", truncation=True, padding=True)
+#         outputs = model(inputs)
+#         predictions = tf.nn.softmax(outputs.logits, axis=-1)
+
+#         # Extract top 3 probable conditions
+#         top_indices = np.argsort(predictions.numpy()[0])[::-1][:3]
+#         top_conditions = [
+#             {"condition": LABELS[i], "probability": float(predictions[0][i])}
+#             for i in top_indices
+#         ]
+
+#         return JsonResponse({
+#             "symptoms": symptom_text,
+#             "predictions": top_conditions
+#         })
+
+#     return render(request,"index2.html")
